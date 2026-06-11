@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>38-0 · Multiplayer Draft</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><span class="brand-num">38</span><span class="brand-dash">-</span><span class="brand-zero">0</span></div>
+    <div class="tagline">Draft. Simulate. First to 3 league titles wins.</div>
+  </header>
+
+  <main id="app">
+    <!-- ============================ HOME ============================ -->
+    <section id="screen-home" class="screen active">
+      <div class="card">
+        <h1>Build the Ultimate XI</h1>
+        <p class="muted">Spin for a real English top-flight squad, draft your team alongside up to 3 rivals,
+          then watch the league play out live. Win it three times to take the session.</p>
+
+        <label class="field">
+          <span>Your name</span>
+          <input id="nameInput" maxlength="16" placeholder="e.g. Mike" />
+        </label>
+
+        <div class="home-actions">
+          <button id="createBtn" class="btn primary big">Create Lobby</button>
+          <div class="join-row">
+            <input id="joinCode" maxlength="4" placeholder="CODE" class="code-input" />
+            <button id="joinBtn" class="btn big">Join</button>
+          </div>
+        </div>
+        <p id="homeError" class="error"></p>
+      </div>
+    </section>
+
+    <!-- ============================ LOBBY ============================ -->
+    <section id="screen-lobby" class="screen">
+      <div class="card">
+        <h2>Lobby</h2>
+        <div class="lobby-code">Code: <span id="lobbyCode">----</span>
+          <button id="copyCode" class="btn tiny">copy</button>
+        </div>
+        <p class="muted">Share the code. Up to 4 players. First to <b id="ttw">3</b> league titles wins the session.</p>
+
+        <ul id="lobbyPlayers" class="player-list"></ul>
+
+        <div id="hostControls" class="host-controls hidden">
+          <button id="addCpuBtn" class="btn">+ Add CPU</button>
+          <button id="startBtn" class="btn primary">Start Game</button>
+        </div>
+        <p id="waitMsg" class="muted hidden">Waiting for the host to start…</p>
+      </div>
+    </section>
+
+    <!-- ============================ GAME ============================ -->
+    <section id="screen-game" class="screen">
+      <div class="game-grid">
+        <!-- Left: session standings (always visible during game) -->
+        <aside class="sidebar">
+          <h3>Session Titles</h3>
+          <p class="muted small">League <span id="leagueNo">1</span> · first to <span id="ttw2">3</span></p>
+          <ul id="sessionStandings" class="title-board"></ul>
+        </aside>
+
+        <!-- Center: phase-dependent content -->
+        <div class="stage">
+          <!-- DRAFT -->
+          <div id="phase-draft" class="phase">
+            <div class="draft-head">
+              <div class="round-info">
+                Pick <span id="roundNo">1</span>/11 —
+                <b id="slotLabel">Goalkeeper</b>
+              </div>
+              <div class="timer" id="timer">25</div>
+            </div>
+            <div class="club-banner">
+              <span class="wheel">🎡</span>
+              <span id="clubName">Club</span>
+              <span class="club-season" id="clubSeason">Season</span>
+            </div>
+            <div id="squadGrid" class="squad-grid"></div>
+            <div id="pickStatus" class="pick-status"></div>
+            <div id="lockBoard" class="lock-board"></div>
+          </div>
+
+          <!-- REVEAL -->
+          <div id="phase-reveal" class="phase hidden">
+            <h3 id="revealTitle">The picks are in…</h3>
+            <div id="revealGrid" class="reveal-grid"></div>
+          </div>
+
+          <!-- SIMULATION -->
+          <div id="phase-sim" class="phase hidden">
+            <h3>League in progress…</h3>
+            <div id="matchTicker" class="match-ticker">Kick-off…</div>
+            <div class="match-progress"><div id="matchBar"></div></div>
+            <table class="league-table">
+              <thead>
+                <tr><th>#</th><th>Team</th><th>P</th><th>W</th><th>D</th><th>L</th><th>GD</th><th>Pts</th></tr>
+              </thead>
+              <tbody id="leagueBody"></tbody>
+            </table>
+          </div>
+
+          <!-- ROUND END -->
+          <div id="phase-roundend" class="phase hidden">
+            <h3>🏆 <span id="champName">Champion</span> wins League <span id="champLeague">1</span>!</h3>
+            <table class="league-table final">
+              <thead>
+                <tr><th>#</th><th>Team</th><th>P</th><th>W</th><th>D</th><th>L</th><th>GD</th><th>Pts</th></tr>
+              </thead>
+              <tbody id="finalBody"></tbody>
+            </table>
+            <div id="continueWrap">
+              <button id="continueBtn" class="btn primary big hidden">Next League →</button>
+              <p id="continueWait" class="muted hidden">Waiting for host to start the next league…</p>
+            </div>
+          </div>
+
+          <!-- GAME OVER -->
+          <div id="phase-over" class="phase hidden">
+            <div class="trophy">🏆</div>
+            <h2 id="overWinner">Winner</h2>
+            <p class="muted">won the session with 3 league titles.</p>
+            <ul id="overStandings" class="title-board big"></ul>
+            <button id="playAgainBtn" class="btn primary big">Back to Home</button>
+          </div>
+        </div>
+
+        <!-- Right: my team so far -->
+        <aside class="sidebar myteam">
+          <h3>Your XI</h3>
+          <ul id="myTeam" class="xi-list"></ul>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
